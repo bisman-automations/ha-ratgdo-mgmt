@@ -113,3 +113,39 @@ async def test_panel_script_url_carries_the_version(
         panel.config["_panel_custom"]["js_url"]
         == f"/{DOMAIN}/ratgdo-mgmt-panel.js?v={version}"
     )
+
+
+async def test_device_page_follows_a_firmware_update(
+    hass: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A controller updated to new firmware shows the new version on its
+    device page without restarting Home Assistant."""
+    from homeassistant.helpers import device_registry as dr
+
+    _patch(monkeypatch, probe_ok(password_required=False))
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "user"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {"host": "192.0.2.20", "port": 80, "scheme": "http", "verify_ssl": False},
+    )
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    coordinator = entry.runtime_data
+    [device_id] = list(coordinator.data)
+    registry = dr.async_get(hass)
+
+    def device() -> dr.DeviceEntry:
+        found = registry.async_get_device_by_identifier(
+            (DOMAIN, device_id), entry.entry_id
+        )
+        assert found is not None
+        return found
+
+    assert device().sw_version == "3.5.6"
+    _patch(monkeypatch, probe_ok(password_required=False, firmware_version="3.5.7"))
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert device().sw_version == "3.5.7"

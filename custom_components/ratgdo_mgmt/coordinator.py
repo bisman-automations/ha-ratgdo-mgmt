@@ -718,11 +718,36 @@ def async_link_devices(hass: HomeAssistant, coordinator: RatgdoCoordinator) -> N
         )
         if ours is None:
             continue
+        _refresh_device_details(registry, ours, state)
         other = _linked_device(hass, registry, state)
         if other is None or other.id == ours.id:
             continue
         if ours.via_device_id != other.id:
             registry.async_update_device(ours.id, via_device_id=other.id)
+
+
+def _refresh_device_details(
+    registry: dr.DeviceRegistry, ours: dr.DeviceEntry, state: DeviceRuntime
+) -> None:
+    """Keep our device's name, model, firmware and Visit link current.
+
+    Home Assistant reads an entity's device info only when the entity is
+    added, so a firmware update or a new address would otherwise show only
+    after a restart. Written only when something differs.
+    """
+    wanted = {
+        "name": state.name,
+        "model": state.model,
+        "sw_version": state.installed_version,
+        "configuration_url": state.admin_url,
+    }
+    changes = {
+        key: value
+        for key, value in wanted.items()
+        if value and getattr(ours, key) != value
+    }
+    if changes:
+        registry.async_update_device(ours.id, **changes)
 
 
 def _linked_device(

@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.3] - 2026-12-04
+
+### Fixed
+
+- **The device page keeps up with the controller.** After a controller got new firmware, a new address or a new name, its device page kept showing the old firmware version and a Visit link to the old address until Home Assistant restarted, even though the Firmware sensor already showed the new version. The page now updates at the next check.
+
 ## [0.2.2] - 2026-11-27
 
 ### Changed
@@ -117,6 +123,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   learns the Restart button from the `/events` list instead of assuming
   `/button/restart/press`.
 
+[0.2.3]: https://github.com/bisman-automations/ha-ratgdo-mgmt/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/bisman-automations/ha-ratgdo-mgmt/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/bisman-automations/ha-ratgdo-mgmt/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/bisman-automations/ha-ratgdo-mgmt/compare/v0.1.7...v0.2.0
